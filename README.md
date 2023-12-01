@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlabinternal.softathome.com/sahoss/gitlab.com/prpl-foundation/components/core/kmodules/mcastd-core.git
-git branch -M main
-git push -uf origin main
+git remote add origin https://gitlab.com/prpl-foundation/components/core/kmodules/mcastd-core.git
+git branch -M master
+git push -uf origin master
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlabinternal.softathome.com/sahoss/gitlab.com/prpl-foundation/components/core/kmodules/mcastd-core/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.com/prpl-foundation/components/core/kmodules/mcastd-core/-/settings/integrations)
 
 ## Collaborate with your team
 
