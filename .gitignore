@@ -1,0 +1,10 @@
+*.o
+*.d
+*.so
+*.o.cmd
+*.ko
+*.ko.cmd
+kernel/.tmp_versions/
+*.symvers
+*.mod.c
+kernel/modules.order
