@@ -1164,6 +1164,7 @@ static void mcastdsn_group_q(struct mcastdsn_env *e)
 	}
 }
 
+#ifdef MCASTD_DEBUG
 static const char *mcastdsn_f2str(int filter) {
 	switch (filter) {
 	case F_IN: return "F_IN";
@@ -1182,6 +1183,7 @@ static const char *mcastdsn_r2str(int report) {
 	default:   return "R_??";
 	}
 }
+#endif
 
 /*
  * Run 0, 1 or more action functions to update the mdb.
