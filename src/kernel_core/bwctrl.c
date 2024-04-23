@@ -52,76 +52,90 @@
 **
 ****************************************************************************/
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 
 #include <linux/kernel.h>
 #include <linux/module.h>
-#include <net/netlink.h>
 
 #define IDENT "bwctrl"
 
 #include <mcastd/kernel/debug.h>
-#include <mcastd/kernel/kamx.h> /* mcastd_object_register() */
-#include <mcastd/kernel/netlink.h>
 
-#include "bwctrl.h" /* bwctrl_get_current_bw() */
-#include "snooper_amx.h" /* mcastdsn_amx_send_status_value() */
-#include "bwctrl_amx.h"
+#include "bwctrl.h"
+#include "bwctrl_amx.h" /* mcastdsn_amx_current_bw_changed() */
+#include "whitelist.h" /* mcastdwl_lookup_bw() */
+
+static __s32 bwctrl_max_bw = -1; /* [bps] */
+static __s32 bwctrl_current_bw = 0; /* [bps] */
+
+void bwctrl_set_max_bw(__s32 bw)
+{
+	bwctrl_max_bw = bw;
+}
+
+__u32 bwctrl_get_current_bw(void)
+{
+	return bwctrl_current_bw;
+}
 
 /**
- * Number of join reports that would have caused exceeding the max MC BW.
+ * bwctrl_register_stream() - Register bw corresponding to MC address
+ *
+ * @param[in] addr : group address
+ * @param[in,out] bw : bandwidth contributed by this group.
+ *
+ * The function asks the whitelist module if the group contributes to global
+ * multicast (MC) bandwidth. If it does, the function adds this bandwidth to
+ * the global MC bandwidth, and assigns the group bandwidth to @a bw.
+ *
+ * If the whitelist module doesn't have any info about the group address,
+ * then this function is a no-op.
  */
-static __u32 mcastdsn_amx_bw_exceeded_cntr = 0;
-
-
-static int mcastdsn_amx_set_max_multicast_bandwidth(struct nlmsghdr *nlh)
+void bwctrl_register_stream(__be32 addr, __u32 *bw)
 {
-	struct kvar *v0, *v1;
-	__s32 maxbw = -1;
-	v0 = NLMSG_DATA(nlh);
-	v1 = kvar_list_val(v0, KAMX_OBJECT_PROPERTY_PARAMS);
-	maxbw = kvar_int_val(kvar_map_find(v1, "MaxMulticastBandwidth"));
+	__u32 wl_bw = mcastdwl_lookup_bw(addr);
+	if (wl_bw > 0) {
+		DEBMSG("bwctrl_register_stream %pI4 bw:%d [%d -> %d]", &addr, wl_bw,
+				bwctrl_current_bw, bwctrl_current_bw + wl_bw);
+		bwctrl_current_bw += wl_bw;
+		*bw = wl_bw;
+		mcastdsn_amx_current_bw_changed();
+	}
+}
 
-	DEBMSG("max bw = %d bps", maxbw);
-	bwctrl_set_max_bw(maxbw);
+void bwctrl_unregister_stream(__be32 addr, __u32 bw)
+{
+	if (bw > 0) {
+		DEBMSG("bwctrl_unregister_stream %pI4 bw:%d [%d -> %d]", &addr, bw,
+				bwctrl_current_bw, bwctrl_current_bw - bw);
+		bwctrl_current_bw -= bw;
+
+		if (bwctrl_current_bw < 0)
+			bwctrl_current_bw = 0;
+
+		mcastdsn_amx_current_bw_changed();
+	}
+}
+
+/**
+ * bwctrl_check_bw_available() - Check if there's still MC BW left
+ * @bw: requested extra MC BW in bps
+ *
+ * Context: non-blocking
+ */
+int bwctrl_check_bw_available(__u32 bw)
+{
+	DBGMSG("Check bw available (bps) max: %d cur: %d, new: %d",
+			bwctrl_max_bw, bwctrl_current_bw, bw);
+
+	if (bwctrl_max_bw == 0 || bwctrl_max_bw == -1)
+		return 1;
+
+	if ((bwctrl_current_bw + bw) <= bwctrl_max_bw)
+		return 1;
+
 	return 0;
 }
 
-/**
- * mcastdsn_amx_current_bw_changed() - Report current MC BW to US
- *
- * Send a MC netlink msg to US reporting the current MC BW.
- */
-void mcastdsn_amx_current_bw_changed(void)
-{
-	__u32 bw = bwctrl_get_current_bw();
-	mcastdsn_amx_send_status_value("CurrentMulticastBandwidth", bw);
-}
+#endif /* CONFIG_MCASTD_CORE_ACCESS_CONTROL */
 
-/**
- * mcastdsn_amx_incr_bw_exceeded_cntr() - Increment bw exceeded cntr
- *
- * Increment counter counting IGMP/MLD reports which would have exceeded the
- * max MC bandwidth, and send a MC netlink msg to US with the new value.
- *
- * Context: Process context
- */
-void mcastdsn_amx_incr_bw_exceeded_cntr(void)
-{
-	++mcastdsn_amx_bw_exceeded_cntr;
-	mcastdsn_amx_send_status_value("BandwidthExceededCounter",
-	                               mcastdsn_amx_bw_exceeded_cntr);
-}
-
-int mcastd_bwctrl_amx_init(void)
-{
-	mcastd_object_register("MCASTD", mcastdsn_amx_set_max_multicast_bandwidth);
-	return 0;
-}
-
-void mcastd_bwctrl_amx_cleanup(void)
-{
-	mcastd_object_unregister("MCASTD", mcastdsn_amx_set_max_multicast_bandwidth);
-}
-
-#endif /* ACCESS_CONTROL */

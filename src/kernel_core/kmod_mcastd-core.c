@@ -85,7 +85,7 @@ extern int  mcastd_snooper_ebt_init(void);
 extern void mcastd_snooper_ebt_cleanup(void);
 extern int  mcastd_snooper_amx_init(void);
 extern void mcastd_snooper_amx_cleanup(void);
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 extern int  mcastd_bwctrl_amx_init(void);
 extern void mcastd_bwctrl_amx_cleanup(void);
 extern int  mcastd_whitelist_init(void);
@@ -110,7 +110,7 @@ static struct mcastd_part {
 	{ mcastd_snooper_mld_init,  mcastd_snooper_mld_cleanup,  0},
 	{ mcastd_snooper_ebt_init,  mcastd_snooper_ebt_cleanup,  0},
 	{ mcastd_snooper_amx_init,  mcastd_snooper_amx_cleanup,  0},
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	{ mcastd_bwctrl_amx_init,   mcastd_bwctrl_amx_cleanup,   0},
 	{ mcastd_whitelist_init,    mcastd_whitelist_cleanup,    0},
 	{ mcastd_whitelist_amx_init,mcastd_whitelist_amx_cleanup,    0},

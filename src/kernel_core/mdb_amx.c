@@ -256,7 +256,7 @@ static void mdb_amx_group2var(struct kvarbuf *buf, struct kvar *var,
 	int cnt = 0;
 	int auxcount = mdb_amx_auxcount(MDB_LEVEL_GROUP);
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	nfields += 2; // bw, unauthorized
 #endif
 	kvar_map_init(buf, v0, nfields + auxcount);
@@ -273,7 +273,7 @@ static void mdb_amx_group2var(struct kvarbuf *buf, struct kvar *var,
 	mdb_address_to_kvar(buf, v1, &group->address);
 	kvar_map_done(buf, v0, cnt++);
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	kvar_map_edit(buf, v0, cnt, "bw", &v1);
 	kvar_int_set(buf, v1, group->bw);
 	kvar_map_done(buf, v0, cnt++);

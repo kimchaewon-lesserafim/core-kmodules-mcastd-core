@@ -66,7 +66,7 @@
 #include "snooper.h"
 #include "snooper_amx.h" /* mcastdsn_amx_send_iface_bool_value() */
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 #include "access_control.h" /* MCASTD_ACCESS_OK_UNAUTHORIZED */
 #include "whitelist.h" /* mcastdwl_whitelisted() */
 #endif
@@ -268,7 +268,7 @@ static int mcastdsn_iface2var(struct kvarbuf *buf, struct kvar *var,
 	__u16 nvars = 6; /* snooping_enabled, ..., sqc */
 	int i = 0;
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	nvars += 2; // max_groups and upstream_rate
 #endif
 
@@ -291,7 +291,7 @@ static int mcastdsn_iface2var(struct kvarbuf *buf, struct kvar *var,
 	kvar_map_edit(buf, v0, i, "sqc", &v1);
 	kvar_uint_set(buf, v1, iaux->sqc);
 	kvar_map_done(buf, v0, i++);
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	kvar_map_edit(buf, v0, i, "max_groups", &v1);
 	kvar_int_set(buf, v1, iaux->max_groups);
 	kvar_map_done(buf, v0, i++);
@@ -1164,7 +1164,7 @@ static void mcastdsn_group_q(struct mcastdsn_env *e)
 	}
 }
 
-#ifdef MCASTD_DEBUG
+#ifdef CONFIG_MCASTD_CORE_DEBUG
 static const char *mcastdsn_f2str(int filter) {
 	switch (filter) {
 	case F_IN: return "F_IN";
@@ -1677,7 +1677,7 @@ void mcastdsn_snoop(int ifindex, __u8 family, __u8 *grp, __u8 type, __u16 nsrcs,
 		mcastd_timer_schedule(&env.gaux->ctimer, mcastdsn_OHPI);
 	}
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	/* For now access control is only implemented for IGMP/IPv4/AF_INET. */
 	if (env.grec && (AF_INET == family) && mcastdwl_get_force_igmp_fwd()) {
 		unsigned short vlanid = 0;
@@ -1750,7 +1750,7 @@ static void mcastdsn_remove_group(struct mdb_group *grec)
 	mcastdsn_group_expire(grec);
 }
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 /**
  * Immediately apply the removal of the whitelist entry.
  * @wl_entry: whitelist entry which will be removed imminently
@@ -1803,7 +1803,7 @@ void mcastdsn_free_whlist_apply(const struct mcastdsn_whlist_entry *const wl_ent
 		}
 	}
 }
-#endif /* ACCESS_CONTROL */
+#endif /* CONFIG_MCASTD_CORE_ACCESS_CONTROL */
 
 void mcastdsn_set_intf(struct mdb_iface *iface, struct mcastdsn_iface *config)
 {
@@ -1813,7 +1813,7 @@ void mcastdsn_set_intf(struct mdb_iface *iface, struct mcastdsn_iface *config)
 	iaux->fast_leave_enabled = config->fast_leave_enabled;
 	iaux->force_compat = config->force_compat;
 	iaux->querier_version = config->querier_version;
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	iaux->max_groups = config->max_groups;
 	iaux->upstream_rate = config->upstream_rate;
 #endif

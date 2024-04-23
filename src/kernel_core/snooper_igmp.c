@@ -72,7 +72,7 @@
 #include <mcastd/kernel.h>
 #include "snooper.h" /* mcastdsn_snoop() */
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 #include "access_control.h" /* MCASTD_ACCESS_OK */
 #include "bwctrl_amx.h" /* mcastdsn_amx_incr_bw_exceeded_cntr() */
 #include "whitelist.h" /* mcastdwl_whitelist_empty() */
@@ -191,7 +191,7 @@ static void mcastdsn_igmp_destroy(void *data) {
 	kfree_skb(skb);
 }
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 
 /*check if the addr is already joined*/
 static int mcastdsn_igmp_joined(struct mdb_iface *iface, __be32 addr)
@@ -388,7 +388,7 @@ static void mcastdsn_igmp_incr_bw_exceeded_cntr(void *data UNUSED)
 	mcastdsn_amx_incr_bw_exceeded_cntr();
 }
 
-#endif /* ACCESS_CONTROL */
+#endif /* CONFIG_MCASTD_CORE_ACCESS_CONTROL */
 
 /**
  * mcastdsn_igmp_tg() - Handle possible IGMP report
@@ -445,7 +445,7 @@ unsigned int mcastdsn_igmp_tg(struct sk_buff *skb,
 	int keep_handling_options = 1;
 	int at_least_1_grpaddr_in_mcrange = 0;
 	int at_least_1_grpaddr_for_snooper = 0;
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	int rc;
 #endif
 
@@ -574,7 +574,7 @@ unsigned int mcastdsn_igmp_tg(struct sk_buff *skb,
 		return NF_ACCEPT;
 	}
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	rc = mcastdsn_igmp_admit(skb);
 	if (rc > MCASTD_ACCESS_OK_UNAUTHORIZED) {
 		if (MCASTD_ACCESS_EXCEEDS_MAX_BW == rc) {
@@ -818,7 +818,7 @@ int mcastd_snooper_igmp_init(void)
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5,8,0))
 	sock_set_rcvbuf(mcastdsn_igmp_sock->sk, zero);
 #else
-	kernel_setsockopt(kmcdsn_igmp_sock, SOL_IP, SO_RCVBUF,
+	kernel_setsockopt(mcastdsn_igmp_sock, SOL_IP, SO_RCVBUF,
 	                  (char *)&zero, sizeof(int));
 #endif
 	/* RFC 3376 - IGMPv3: "Every IGMP message described in this document is sent
@@ -831,8 +831,8 @@ int mcastd_snooper_igmp_init(void)
 	ip_setsockopt(mcastdsn_igmp_sock->sk, SOL_IP, IP_ROUTER_ALERT, KERNEL_SOCKPTR(&ra), sizeof(ra));
 	ip_setsockopt(mcastdsn_igmp_sock->sk, SOL_IP, IP_TOS, KERNEL_SOCKPTR(&tos), sizeof(tos));
 #else
-	kernel_setsockopt(kmcdsn_igmp_sock, SOL_IP, IP_OPTIONS, ipopt, 4);
-	kernel_setsockopt(kmcdsn_igmp_sock, SOL_IP, IP_TOS, (char *) &tos, sizeof(tos));
+	kernel_setsockopt(mcastdsn_igmp_sock, SOL_IP, IP_OPTIONS, ipopt, 4);
+	kernel_setsockopt(mcastdsn_igmp_sock, SOL_IP, IP_TOS, (char *) &tos, sizeof(tos));
 #endif
 	mcastdsn_register_querier(MCASTDSN_PROTO_IGMP, &mcastdsn_igmp_querier);
 	return xt_register_target(&mcastdsn_igmp_tg_reg);

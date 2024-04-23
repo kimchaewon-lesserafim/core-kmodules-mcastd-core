@@ -55,7 +55,7 @@
 #ifndef __MCASTD_KERNEL_WHITELIST_H__
 #define __MCASTD_KERNEL_WHITELIST_H__
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 
 #include <linux/types.h>
 #include <mcastd/kernel/mdb.h> /* struct mdb_address */
@@ -112,6 +112,6 @@ int mcastdwl_whitelisted(__u16 vlanid, __be32 addr, __be32 src_addr);
 __u32 mcastdwl_lookup_bw(__be32 addr);
 bool mcastdwl_get_force_igmp_fwd(void);
 
-#endif /* ACCESS_CONTROL */
+#endif /* CONFIG_MCASTD_CORE_ACCESS_CONTROL */
 
 #endif /* __MCASTD_KERNEL_WHITELIST_H__ */

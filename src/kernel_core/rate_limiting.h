@@ -52,21 +52,15 @@
 **
 ****************************************************************************/
 
-#ifndef __MCASTD_KERNEL_BWCTRL_H__
-#define __MCASTD_KERNEL_BWCTRL_H__
+#ifndef __MCASTD_KERNEL_RATE_LIMITING_H__
+#define __MCASTD_KERNEL_RATE_LIMITING_H__
 
-#ifdef ACCESS_CONTROL
-
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
+#include <linux/skbuff.h>
 #include <linux/types.h>
 
-void bwctrl_set_max_bw(__s32 bw);
-__u32 bwctrl_get_current_bw(void);
+int mcastdsn_rate_limit_admit(struct sk_buff *skb, u8 family);
 
-void bwctrl_register_stream(__be32 addr, __u32 *bw);
-void bwctrl_unregister_stream(__be32 addr, __u32 bw);
+#endif /* CONFIG_MCASTD_CORE_ACCESS_CONTROL */
 
-int bwctrl_check_bw_available(__u32 bw);
-
-#endif /* ACCESS_CONTROL */
-
-#endif /* __MCASTD_KERNEL_BWCTRL_H__ */
+#endif

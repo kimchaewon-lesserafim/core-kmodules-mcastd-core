@@ -360,10 +360,10 @@ int mcastd_daemon_init(void)
 		ERRMSG("kthread_create() failed.");
 		return -1;
 	}
-#ifndef MCASTD_NICE
-#define MCASTD_NICE -18
+#ifndef CONFIG_MCASTD_CORE_NICE
+#define CONFIG_MCASTD_CORE_NICE -18
 #endif
-	set_user_nice(mcastd_thread, MCASTD_NICE);
+	set_user_nice(mcastd_thread, CONFIG_MCASTD_CORE_NICE);
 	return 0;
 }
 

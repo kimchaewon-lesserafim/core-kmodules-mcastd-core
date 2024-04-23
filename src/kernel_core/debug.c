@@ -250,7 +250,7 @@ static int mcastd_debug_set_zone(struct nlmsghdr *nlh)
  * netdev_cmd_to_name - return name for a netdev event
  *
  * The Linux kernel added this function in 4.17. Copy-paste the function from
- * Linux to mcastd_core for older kernels, but only add the events which are
+ * Linux to mcastd-core for older kernels, but only add the events which are
  * relevant to mcastd: DOWN, GOING_DOWN, CHANGE and CHANGEUPPER.
  */
 const char *netdev_cmd_to_name(unsigned long cmd)

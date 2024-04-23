@@ -224,7 +224,7 @@ static void mcastdsn_amx_send_value_common(const char *path, const char *name,
 	                   0, MCASTDNL_GROUP_AMX_ALWAYS, GFP_KERNEL);
 }
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 
 /**
  * mcastdsn_amx_send_status_value() - Send status value to US
@@ -246,7 +246,7 @@ void mcastdsn_amx_send_status_value(const char *name, u32 value)
 
 	mcastdsn_amx_send_value_common("MCASTD.Status", name, &v);
 }
-#endif /* ACCESS_CONTROL */
+#endif /* CONFIG_MCASTD_CORE_ACCESS_CONTROL */
 
 /**
  * mcastdsn_amx_send_iface_bool_value() - Send bool value for an interface to US
@@ -303,7 +303,7 @@ static int mcastdsn_amx_set_intf(struct nlmsghdr *nlh)
 		config.fast_leave_enabled = kvar_bool_val(v2);
 		v2 = kvar_map_find(v1, "ForceCompat");
 		config.force_compat = kvar_bool_val(v2);
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 		v2 = kvar_map_find(v1, "MaxGroups");
 		config.max_groups = kvar_int_val(v2);
 		v2 = kvar_map_find(v1, "UpstreamRate");

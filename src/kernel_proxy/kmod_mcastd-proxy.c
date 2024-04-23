@@ -398,7 +398,7 @@ static inline void iface_changed(struct mdb_iface *irec)
 
 /**
  * mcastdpc_set_intf() - Update the status of the interface
- * @iface: info about the interface from mcastd_core
+ * @iface: info about the interface from mcastd-core
  * @config: info specific for this client/proxy part (coming from user space)
  */
 void mcastdpc_set_intf(struct mdb_iface *iface, struct mcastdpc_iface *config)

@@ -52,35 +52,14 @@
 **
 ****************************************************************************/
 
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
+#ifndef __MCASTD_KERNEL_BWCTRL_AMX_H__
+#define __MCASTD_KERNEL_BWCTRL_AMX_H__
 
-#include <xtables.h>
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 
-static void
-print(const void *ip, const struct xt_entry_target *target, int numeric)
-{
-	(void)ip; (void)target; (void)numeric;
-	printf("SNOOP");
-}
+void mcastdsn_amx_current_bw_changed(void);
+void mcastdsn_amx_incr_bw_exceeded_cntr(void);
 
-static struct xtables_target snoop = {
-	.next           = NULL,
-	.name           = "SNOOP",
-	.version        = XTABLES_VERSION,
-	.size           = 0,
-	.userspacesize  = 0,
-	.help           = NULL,
-	.init           = NULL,
-	.parse          = NULL,
-	.final_check    = NULL,
-	.print          = &print,
-	.save           = NULL,
-	.extra_opts     = NULL
-};
+#endif /* CONFIG_MCASTD_CORE_ACCESS_CONTROL */
 
-void _init(void)
-{
-	xtables_register_target(&snoop);
-}
+#endif

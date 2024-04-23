@@ -52,15 +52,118 @@
 **
 ****************************************************************************/
 
-#ifndef __MCASTD_KERNEL_RATE_LIMITING_H__
-#define __MCASTD_KERNEL_RATE_LIMITING_H__
+#ifndef __MCASTD_COMMON_KVARIANT_H__
+#define __MCASTD_COMMON_KVARIANT_H__
 
-#ifdef ACCESS_CONTROL
-#include <linux/skbuff.h>
 #include <linux/types.h>
+#include <linux/netlink.h>
 
-int mcastdsn_rate_limit_admit(struct sk_buff *skb, u8 family);
+#define KVAR_LENGTH(var) (NLMSG_ALIGN(sizeof(struct kvarhdr)) + (var)->hdr.len)
 
-#endif /* ACCESS_CONTROL */
+enum kvartype {
+    KVARTYPE_VOID,
+    KVARTYPE_BOOL,
+    KVARTYPE_INT,
+    KVARTYPE_UINT,
+    KVARTYPE_STRING,
+    KVARTYPE_LIST,
+    KVARTYPE_MAP,
+    KVARTYPE_ADDR,
+};
+
+struct kvarhdr {
+    __u16 type;
+    __u16 len;
+    __u16 cnt;
+};
+
+struct kvarlist {
+    __u16 val;
+};
+
+struct kvarmap {
+    __u16 key;
+    __u16 val;
+};
+
+struct kvaraddr {
+    __u8 fam;
+    __u8 val[0];
+};
+
+struct kvar {
+    struct kvarhdr hdr;
+    union {
+        int b;
+        __s32 i;
+        __u32 u;
+        char s[0];
+        struct kvarlist l[0];
+        struct kvarmap m[0];
+        struct kvaraddr a;
+    } val;
+};
+
+struct kvarbuf {
+    union {
+        void* ptr;
+        unsigned char* raw;
+        struct kvar* var;
+        struct nlmsghdr* nlh;
+    } data;
+    int size;
+};
+
+int kvar_validate(struct kvar* var);
+
+int kvar_bool_val(struct kvar* var);
+
+__s32 kvar_int_val(struct kvar* var);
+
+__u32 kvar_uint_val(struct kvar* var);
+
+char* kvar_string_val(struct kvar* var);
+
+int kvar_list_count(struct kvar* var);
+
+struct kvar* kvar_list_val(struct kvar* var, __u16 index);
+
+int kvar_map_count(struct kvar* var);
+
+char* kvar_map_key(struct kvar* var, __u16 index);
+
+struct kvar* kvar_map_val(struct kvar* var, __u16 index);
+
+struct kvar* kvar_map_find(struct kvar* var, const char* key);
+
+__u8 kvar_addr_fam(struct kvar* var);
+
+__u8* kvar_addr_val(struct kvar* var);
+
+int kvar_void_set(struct kvarbuf* buf, struct kvar* var);
+
+int kvar_bool_set(struct kvarbuf* buf, struct kvar* var, int b);
+
+int kvar_int_set(struct kvarbuf* buf, struct kvar* var, __s32 i);
+
+int kvar_uint_set(struct kvarbuf* buf, struct kvar* var, __u32 u);
+
+int kvar_string_set(struct kvarbuf* buf, struct kvar* var, const char* s);
+
+int kvar_list_init(struct kvarbuf* buf, struct kvar* var, __u16 cnt);
+
+int kvar_list_edit(struct kvarbuf* buf, struct kvar* var, __u16 index,
+                   struct kvar** val);
+
+int kvar_list_done(struct kvarbuf* buf, struct kvar* var, __u16 index);
+
+int kvar_map_init(struct kvarbuf* buf, struct kvar* var, __u16 cnt);
+
+int kvar_map_edit(struct kvarbuf* buf, struct kvar* var, __u16 index,
+                  const char* key, struct kvar** val);
+
+int kvar_map_done(struct kvarbuf* buf, struct kvar* var, __u16 index);
+
+int kvar_addr_set(struct kvarbuf* buf, struct kvar* var, __u8 fam, __u8* val);
 
 #endif

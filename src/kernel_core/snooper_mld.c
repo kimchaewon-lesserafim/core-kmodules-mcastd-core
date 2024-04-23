@@ -486,9 +486,9 @@ int mcastd_snooper_mld_init(void)
 	                KERNEL_SOCKPTR(&opt), sizeof(opt));
 	sock_set_rcvbuf(mcastdsn_mld_sock->sk, zero);
 #else
-	kernel_setsockopt(kmcdsn_mld_sock, IPPROTO_IPV6, IPV6_HOPOPTS,
+	kernel_setsockopt(mcastdsn_mld_sock, IPPROTO_IPV6, IPV6_HOPOPTS,
 	                  (char *)&opt, sizeof(opt));
-	kernel_setsockopt(kmcdsn_mld_sock, SOL_IP, SO_RCVBUF,
+	kernel_setsockopt(mcastdsn_mld_sock, SOL_IP, SO_RCVBUF,
 	                  (char *)&zero, sizeof(int));
 #endif
 	mcastdsn_register_querier(MCASTDSN_PROTO_MLD, &mcastdsn_mld_querier);

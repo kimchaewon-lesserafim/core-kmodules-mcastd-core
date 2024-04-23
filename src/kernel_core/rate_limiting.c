@@ -62,7 +62,7 @@
 #include "rate_limiting.h"
 #include "snooper.h" /* mcastdsn_get_ifindex_of_bridge() */
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 
 #define MICROSEC_IN_SEC  1000000
 
@@ -187,5 +187,5 @@ leave_unlock:
 	return ret;
 }
 
-#endif /* ACCESS_CONTROL */
+#endif /* CONFIG_MCASTD_CORE_ACCESS_CONTROL */
 

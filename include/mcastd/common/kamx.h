@@ -52,14 +52,55 @@
 **
 ****************************************************************************/
 
-#ifndef __MCASTD_KERNEL_BWCTRL_AMX_H__
-#define __MCASTD_KERNEL_BWCTRL_AMX_H__
+#ifndef __MCASTD_COMMON_KAMX_H__
+#define __MCASTD_COMMON_KAMX_H__
 
-#ifdef ACCESS_CONTROL
+#include <linux/errno.h>
 
-void mcastdsn_amx_current_bw_changed(void);
-void mcastdsn_amx_incr_bw_exceeded_cntr(void);
+#include <mcastd/common/netlink.h>
+#include <mcastd/common/kvariant.h>
 
-#endif /* ACCESS_CONTROL */
+enum kamx_object_property {
+    KAMX_OBJECT_PROPERTY_PATH,   // string
+    KAMX_OBJECT_PROPERTY_PARAMS, // map<name, variant>
+    KAMX_OBJECT_PROPERTY_COUNT
+};
+
+enum kamx_notify_property {
+    KAMX_NOTIFY_PROPERTY_PATH,   // string
+    KAMX_NOTIFY_PROPERTY_TYPE,   // uint
+    KAMX_NOTIFY_PROPERTY_NAME,   // string
+    KAMX_NOTIFY_PROPERTY_PARAMS, // map<name, variant>
+    KAMX_NOTIFY_PROPERTY_COUNT
+};
+
+enum kamx_fcall_property {
+    KAMX_FCALL_PROPERTY_PATH,   // string
+    KAMX_FCALL_PROPERTY_NAME,   // string
+    KAMX_FCALL_PROPERTY_RETVAL, // variant
+    KAMX_FCALL_PROPERTY_ARGS,   // map<name, variant>
+    KAMX_FCALL_PROPERTY_ERROR,  // uint
+    KAMX_FCALL_PROPERTY_COUNT
+};
+
+enum kamx_notify_type {
+    KAMX_NOTIFY_TYPE_MDB = 101,
+    KAMX_NOTIFY_TYPE_QUERY,
+    KAMX_NOTIFY_TYPE_EXTRA_MIN
+};
+
+static inline int kamx_sanity_check(struct nlmsghdr* nlh) {
+    struct kvar* var = NLMSG_DATA(nlh);
+    if(nlh->nlmsg_len < NLMSG_LENGTH(sizeof(struct kvarhdr))) {
+        return -EINVAL;
+    }
+    if(nlh->nlmsg_len < NLMSG_LENGTH(KVAR_LENGTH(var))) {
+        return -EINVAL;
+    }
+    if(var->hdr.type != KVARTYPE_LIST) {
+        return -EINVAL;
+    }
+    return kvar_validate(var);
+}
 
 #endif

@@ -120,7 +120,7 @@ static struct mdb_aux mdb_auxtable[MDB_LEVEL_COUNT][MDB_REF_COUNT];
 static size_t mdb_auxlen[MDB_LEVEL_COUNT];
 DEFINE_MUTEX(mdb_mutex);
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 /*spinlock to protects against addition/deletion of mdb_records.
  * This was added because sometimes we must access the mdb from an atomic
  * context, and we can't take the mdb_lock() because that's a mutex.*/
@@ -216,7 +216,7 @@ struct mdb_record *mdb_record_create(size_t size, struct mdb_record *parent,
                                      int tail)
 {
 	struct mdb_record *record = kzalloc(size, GFP_KERNEL);
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	unsigned long irqflags;
 #endif
 
@@ -225,7 +225,7 @@ struct mdb_record *mdb_record_create(size_t size, struct mdb_record *parent,
 		return NULL;
 	}
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	spin_lock_irqsave(&mdb_record_spinlock, irqflags);
 #endif
 	if (parent) {
@@ -240,7 +240,7 @@ struct mdb_record *mdb_record_create(size_t size, struct mdb_record *parent,
 	record->auxlen = auxlen;
 	if (address)
 		memcpy(&record->address, address, sizeof(struct mdb_address));
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	spin_unlock_irqrestore(&mdb_record_spinlock, irqflags);
 #endif
 	return record;
@@ -255,17 +255,17 @@ struct mdb_iface *mdb_iface_create(const char *name)
 	size_t size = sizeof(struct mdb_iface) + auxlen;
 	struct mdb_iface *iface = (struct mdb_iface *)mdb_record_create(size,
 			NULL, auxlen, NULL, 1);
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	unsigned long irqflags;
 #endif
 
 	if (!iface)
 		return NULL;
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	spin_lock_irqsave(&mdb_record_spinlock, irqflags);
 #endif
 	list_add_tail(&iface->head, &mdb_ifaces);
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	spin_unlock_irqrestore(&mdb_record_spinlock, irqflags);
 #endif
 	strlcpy(iface->name, name, MDB_IFACE_NAMESIZE);
@@ -298,7 +298,7 @@ struct mdb_group *mdb_group_create(struct mdb_iface *iface,
 		INIT_LIST_HEAD(&group->mdups);
 		INIT_LIST_HEAD(&group->msources);
 	}
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	if (iface->family == AF_INET) {
 		bwctrl_register_stream(address->data32[0], &group->bw);
 	}
@@ -561,7 +561,7 @@ static __u32 mdb_postcommit(struct mdb_record *record, int level)
 {
 	struct mdb_record *child, *n;
 	__u32 ret = 0;
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	unsigned long irqflags;
 #endif
 
@@ -584,7 +584,7 @@ static __u32 mdb_postcommit(struct mdb_record *record, int level)
 		default:
 			break;
 		}
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 		if (level == MDB_LEVEL_GROUP) {
 			struct mdb_group *group = (struct mdb_group *)record;
 			if ((group->address.family == AF_INET) && group->bw) {
@@ -596,7 +596,7 @@ static __u32 mdb_postcommit(struct mdb_record *record, int level)
 #endif
 		list_del(&record->head);
 		kfree(record);
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 		spin_unlock_irqrestore(&mdb_record_spinlock, irqflags);
 #endif
 	}
@@ -779,7 +779,7 @@ const char *mdb_aux_name(enum mdb_level level, enum mdb_ref ref)
 
 static void mdb_record_destroy(struct mdb_record *record, int level)
 {
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	unsigned long irqflags;
 #endif
 
@@ -802,12 +802,12 @@ static void mdb_record_destroy(struct mdb_record *record, int level)
 	default:
 		break;
 	}
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	spin_lock_irqsave(&mdb_record_spinlock, irqflags);
 #endif
 	list_del(&record->head);
 	kfree(record);
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	spin_unlock_irqrestore(&mdb_record_spinlock, irqflags);
 #endif
 }

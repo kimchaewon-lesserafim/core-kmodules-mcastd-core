@@ -116,7 +116,7 @@ struct mcastdsn_iface {
 	struct mcastd_timer timer;
 	int sqc;
 	int mc_subscriptions_present;
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 	int max_groups;
 	u32     upstream_rate;
 	u32     rate_bucket;
@@ -162,7 +162,7 @@ void mcastdsn_set_intf(struct mdb_iface *iface, struct mcastdsn_iface *config);
 
 int mcastdsn_get_ifindex_of_bridge(struct net_device * dev);
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 /**
  * struct mcastdsn_whlist_entry - Convenience type to pass whitelist info
  * @ifindex: ifindex of the IF to which the entry belongs. This is typically

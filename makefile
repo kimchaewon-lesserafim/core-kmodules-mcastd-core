@@ -15,20 +15,21 @@ export RESETDIR ?= /etc/reset
 export MACHINE ?= $(shell $(CC) -dumpmachine)
 
 export COMPONENT = mcastd-core
+export COMPONENT_TOPDIR = $(CURDIR)
 
 compile:
-	# kernel module is compiled from feed's makefile?
-	$(MAKE) -C user all
+	$(MAKE) -C $(LINUX_DIR) modules M=$(BUILD_DIR)/src/kernel_core
+	$(MAKE) -C $(LINUX_DIR) modules M=$(BUILD_DIR)/src/kernel_proxy
 
 clean:
-	$(MAKE) -C user clean
+	$(MAKE) -C src/kernel_core clean
+	$(MAKE) -C src/kernel_proxy clean
 
 install:
-	# kernel module is installed from feed's makefile?
-	$(INSTALL) -d -m 0755 $(D)/$(INCLUDEDIR)/mcastd
-	$(INSTALL) -D -p -m 0644 include/mcastd/*.h $(D)$(INCLUDEDIR)/mcastd/
+	$(INSTALL) -d -m 0755 $(D)/$(INCLUDEDIR)/mcastd/common
+	$(INSTALL) -D -p -m 0644 include/mcastd/common/*.h $(D)$(INCLUDEDIR)/mcastd/common/
 	$(INSTALL) -d -m 0755 $(D)/$(INCLUDEDIR)/mcastd/kernel
 	$(INSTALL) -D -p -m 0644 include/mcastd/kernel/*.h $(D)$(INCLUDEDIR)/mcastd/kernel/
-	$(INSTALL) -D -p -m 0755 user/libxt_SNOOP.so $(D)/usr/lib/iptables/libxt_SNOOP.so
+	$(INSTALL) -D -p -m 0644 include/mcastd/kernel.h $(D)$(INCLUDEDIR)/mcastd/kernel.h
 
 .PHONY: compile clean install

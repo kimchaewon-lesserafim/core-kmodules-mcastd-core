@@ -62,7 +62,7 @@
 #include <linux/in6.h>
 
 #include <mcastd/kernel/compat.h>
-#include <mcastd/common/kvariant.h>
+#include <mcastd/kernel/kvariant.h>
 
 #define MDB_IFACE_NAMESIZE 32
 
@@ -80,18 +80,18 @@
  * mcastd deletes a record if its refmask becomes 0.
  */
 enum mdb_ref {
-	MDB_REF_AMX,
-	MDB_REF_SNOOPER_IN,
-	MDB_REF_SNOOPER_EX,
-	MDB_REF_SNOOPER_PRIV,
-	MDB_REF_PORT,
-	MDB_REF_PROXY_CLIENT,
-	MDB_REF_MRT,
-	MDB_REF_USER,
-	MDB_REF_VENDOR_ACCEL,
-	MDB_REF_EXTRA_MIN,
-	MDB_REF_EXTRA_MAX = 31,
-	MDB_REF_COUNT
+    MDB_REF_AMX,
+    MDB_REF_SNOOPER_IN,
+    MDB_REF_SNOOPER_EX,
+    MDB_REF_SNOOPER_PRIV,
+    MDB_REF_PORT,
+    MDB_REF_PROXY_CLIENT,
+    MDB_REF_MRT,
+    MDB_REF_USER,
+    MDB_REF_VENDOR_ACCEL,
+    MDB_REF_EXTRA_MIN,
+    MDB_REF_EXTRA_MAX = 31,
+    MDB_REF_COUNT
 };
 
 #define MDB_REFMASK_PCB           (1 << MDB_REF_AMX)
@@ -106,23 +106,23 @@ enum mdb_ref {
 #define MDB_REFMASK_EXTRA_MIN     (1 << MDB_REF_EXTRA_MIN)
 
 #define MDB_REFMASK_SNOOPER \
-		(MDB_REFMASK_SNOOPER_IN | MDB_REFMASK_SNOOPER_EX)
+    (MDB_REFMASK_SNOOPER_IN | MDB_REFMASK_SNOOPER_EX)
 
 enum mdb_level {
-	MDB_LEVEL_IFACE,
-	MDB_LEVEL_GROUP,
-	MDB_LEVEL_SOURCE,
-	MDB_LEVEL_HOST,
-	MDB_LEVEL_COUNT
+    MDB_LEVEL_IFACE,
+    MDB_LEVEL_GROUP,
+    MDB_LEVEL_SOURCE,
+    MDB_LEVEL_HOST,
+    MDB_LEVEL_COUNT
 };
 
 struct mdb_address {
-	__u8 family;
-	union {
-		__u8 data[16];
-		__be16 data16[8];
-		__be32 data32[4];
-	};
+    __u8 family;
+    union {
+        __u8 data[16];
+        __be16 data16[8];
+        __be32 data32[4];
+    };
 };
 
 /*
@@ -134,18 +134,18 @@ struct mdb_address {
  * - auxlen: length of auxdata
  */
 struct mdb_iface {
-	struct list_head head;
-	struct list_head records;
-	void *parent;
-	__u32 refs;
-	__u32 change;
-	size_t auxlen;
-	struct mdb_address address;
-	char name[MDB_IFACE_NAMESIZE];
-	__u8 family;
-	int ifindex;
-	int mtu;
-	char auxdata[0];
+    struct list_head head;
+    struct list_head records;
+    void* parent;
+    __u32 refs;
+    __u32 change;
+    size_t auxlen;
+    struct mdb_address address;
+    char name[MDB_IFACE_NAMESIZE];
+    __u8 family;
+    int ifindex;
+    int mtu;
+    char auxdata[0];
 };
 
 /*
@@ -168,28 +168,28 @@ struct mdb_iface {
  *     address is not in the whitelist, but UnauthorizedJoinRequestBehaviour
  *     is true, indicating the HGW should forward the join upstream.
  *
- * The following fields are only applicable if ACCESS_CONTROL is defined:
+ * The following fields are only applicable if CONFIG_MCASTD_CORE_ACCESS_CONTROL is defined:
  * - bw
  * - unauthorized
- * In the past there was an #ifdef ACCESS_CONTROL / #endif guard around them.
- * But this causes problems when mcastd_core defines ACCESS_CONTROL and another
+ * In the past there was an #ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL / #endif guard around them.
+ * But this causes problems when mcastd-core defines CONFIG_MCASTD_CORE_ACCESS_CONTROL and another
  * component which uses 'struct mdb_group' does not (or vice versa).
  */
 struct mdb_group {
-	struct list_head head;
-	struct list_head sources;
-	struct mdb_iface *iface;
-	__u32 refs;
-	__u32 change;
-	size_t auxlen;
-	struct mdb_address address;
-	struct list_head mhead;
-	struct mdb_group *mlead;
-	struct list_head mdups;
-	struct list_head msources;
-	__u32 bw;          /* only applicable if ACCESS_CONTROL is defined */
-	bool unauthorized; /* only applicable if ACCESS_CONTROL is defined */
-	char auxdata[0];
+    struct list_head head;
+    struct list_head sources;
+    struct mdb_iface* iface;
+    __u32 refs;
+    __u32 change;
+    size_t auxlen;
+    struct mdb_address address;
+    struct list_head mhead;
+    struct mdb_group* mlead;
+    struct list_head mdups;
+    struct list_head msources;
+    __u32 bw;          /* only applicable if CONFIG_MCASTD_CORE_ACCESS_CONTROL is defined */
+    bool unauthorized; /* only applicable if CONFIG_MCASTD_CORE_ACCESS_CONTROL is defined */
+    char auxdata[0];
 };
 
 /*
@@ -210,17 +210,17 @@ struct mdb_group {
  *           same group.
  */
 struct mdb_source {
-	struct list_head head;
-	struct list_head hosts;
-	struct mdb_group *group;
-	__u32 refs;
-	__u32 change;
-	size_t auxlen;
-	struct mdb_address address;
-	struct list_head mhead;
-	struct mdb_source *mlead;
-	struct list_head mdups;
-	char auxdata[0];
+    struct list_head head;
+    struct list_head hosts;
+    struct mdb_group* group;
+    __u32 refs;
+    __u32 change;
+    size_t auxlen;
+    struct mdb_address address;
+    struct list_head mhead;
+    struct mdb_source* mlead;
+    struct list_head mdups;
+    char auxdata[0];
 };
 
 /*
@@ -235,21 +235,21 @@ struct mdb_source {
  *          of 'ip link'.)
  */
 struct mdb_host {
-	struct list_head head;
-	struct list_head padding1;
-	struct mdb_source *source;
-	__u32 refs;
-	__u32 change;
-	size_t auxlen;
-	struct mdb_address address;
-	int port;
-	char auxdata[0];
+    struct list_head head;
+    struct list_head padding1;
+    struct mdb_source* source;
+    __u32 refs;
+    __u32 change;
+    size_t auxlen;
+    struct mdb_address address;
+    int port;
+    char auxdata[0];
 };
 
 struct mdb_event {
-	__u32 change[MDB_LEVEL_COUNT];
-	struct mdb_group *group;
-	struct sk_buff *skb;
+    __u32 change[MDB_LEVEL_COUNT];
+    struct mdb_group* group;
+    struct sk_buff* skb;
 };
 
 /*
@@ -265,27 +265,27 @@ struct mdb_event {
  * - data2var: function to put auxiliary data @a data in buffer @a buf.
  */
 struct mdb_auxinfo {
-	enum mdb_level level;
-	enum mdb_ref ref;
-	const char *name;
-	size_t size;
-	int (*data2var)(struct kvarbuf *buf, struct kvar *var, void *data);
+    enum mdb_level level;
+    enum mdb_ref ref;
+    const char* name;
+    size_t size;
+    int (* data2var)(struct kvarbuf* buf, struct kvar* var, void* data);
 };
 
 enum mdb_priority {
-	MDB_PRIORITY_CRIT, /* subscribers on the critical path */
-	MDB_PRIORITY_HIGH, /* for subscribers that modify data inside
-	                      handler on which other subscribers depend */
-	MDB_PRIORITY_MED,  /* subscribers for which performance is nice to
-	                      have */
-	MDB_PRIORITY_LOW,  /* don't care subscribers, e.g. queueing to
-	                      userspace */
-	MDB_PRIORITY_LAST, /* debugging and subscribers that want to be
-	                      the last in the row intentionally */
-	MDB_PRIORITY_COUNT
+    MDB_PRIORITY_CRIT, /* subscribers on the critical path */
+    MDB_PRIORITY_HIGH, /* for subscribers that modify data inside
+                          handler on which other subscribers depend */
+    MDB_PRIORITY_MED,  /* subscribers for which performance is nice to
+                          have */
+    MDB_PRIORITY_LOW,  /* don't care subscribers, e.g. queueing to
+                          userspace */
+    MDB_PRIORITY_LAST, /* debugging and subscribers that want to be
+                          the last in the row intentionally */
+    MDB_PRIORITY_COUNT
 };
 
-typedef void (*mdb_event_cb)(struct mdb_event *e);
+typedef void (* mdb_event_cb)(struct mdb_event* e);
 
 extern struct list_head mdb_ifaces;
 extern struct list_head mdb_groups;
@@ -293,202 +293,194 @@ extern struct list_head mdb_groups;
 extern struct mutex mdb_mutex;
 extern spinlock_t mdb_record_spinlock;
 
-static inline void mdb_setref(__u32 *refs, __u32 *change, enum mdb_ref ref)
-{
-	if (*refs & 1 << ref)
-		return;
-	*refs |=   1 << ref;
-	*change ^= 1 << ref;
+static inline void mdb_setref(__u32* refs, __u32* change, enum mdb_ref ref) {
+    if(*refs & 1 << ref) {
+        return;
+    }
+    *refs |= 1 << ref;
+    *change ^= 1 << ref;
 }
 
-static inline void mdb_clrref(__u32 *refs, __u32 *change, enum mdb_ref ref)
-{
-	if (!(*refs & 1 << ref))
-		return;
-	*refs &= ~(1 << ref);
-	*change ^= 1 << ref;
+static inline void mdb_clrref(__u32* refs, __u32* change, enum mdb_ref ref) {
+    if(!(*refs & 1 << ref)) {
+        return;
+    }
+    *refs &= ~(1 << ref);
+    *change ^= 1 << ref;
 }
 
-static inline void mdb_iface_setref(struct mdb_iface *iface, enum mdb_ref ref)
-{
-	mdb_setref(&iface->refs, &iface->change, ref);
+static inline void mdb_iface_setref(struct mdb_iface* iface, enum mdb_ref ref) {
+    mdb_setref(&iface->refs, &iface->change, ref);
 }
 
-static inline void mdb_iface_clrref(struct mdb_iface *iface, enum mdb_ref ref)
-{
-	mdb_clrref(&iface->refs, &iface->change, ref);
+static inline void mdb_iface_clrref(struct mdb_iface* iface, enum mdb_ref ref) {
+    mdb_clrref(&iface->refs, &iface->change, ref);
 }
 
-static inline void mdb_group_setref(struct mdb_group *group, enum mdb_ref ref)
-{
-	mdb_setref(&group->refs, &group->change, ref);
+static inline void mdb_group_setref(struct mdb_group* group, enum mdb_ref ref) {
+    mdb_setref(&group->refs, &group->change, ref);
 }
 
-static inline void mdb_group_clrref(struct mdb_group *group, enum mdb_ref ref)
-{
-	mdb_clrref(&group->refs, &group->change, ref);
+static inline void mdb_group_clrref(struct mdb_group* group, enum mdb_ref ref) {
+    mdb_clrref(&group->refs, &group->change, ref);
 }
 
-static inline void mdb_source_setref(struct mdb_source *source, enum mdb_ref ref)
-{
-	mdb_setref(&source->refs, &source->change, ref);
+static inline void mdb_source_setref(struct mdb_source* source, enum mdb_ref ref) {
+    mdb_setref(&source->refs, &source->change, ref);
 }
 
-static inline void mdb_source_clrref(struct mdb_source *source, enum mdb_ref ref)
-{
-	mdb_clrref(&source->refs, &source->change, ref);
+static inline void mdb_source_clrref(struct mdb_source* source, enum mdb_ref ref) {
+    mdb_clrref(&source->refs, &source->change, ref);
 }
 
-static inline void mdb_host_setref(struct mdb_host *host, enum mdb_ref ref)
-{
-	mdb_setref(&host->refs, &host->change, ref);
+static inline void mdb_host_setref(struct mdb_host* host, enum mdb_ref ref) {
+    mdb_setref(&host->refs, &host->change, ref);
 }
 
-static inline void mdb_host_clrref(struct mdb_host *host, enum mdb_ref ref)
-{
-	mdb_clrref(&host->refs, &host->change, ref);
+static inline void mdb_host_clrref(struct mdb_host* host, enum mdb_ref ref) {
+    mdb_clrref(&host->refs, &host->change, ref);
 }
 
-static inline size_t mdb_address_size(const struct mdb_address *address) {
-	switch (address->family) {
-	case AF_INET:  return 4;
-	case AF_INET6: return 16;
-	case AF_UNIX:  return sizeof(struct socket *);
-	default:
-		return 0;
-	}
+static inline size_t mdb_address_size(const struct mdb_address* address) {
+    switch(address->family) {
+    case AF_INET:  return 4;
+    case AF_INET6: return 16;
+    case AF_UNIX:  return sizeof(struct socket*);
+    default:
+        return 0;
+    }
 }
 
-static inline bool mdb_address_equals(const struct mdb_address *address1,
-                                     const struct mdb_address *address2)
-{
-	const __be32 *a1 = address1->data32, *a2 = address2->data32;
-	if (address1->family != address2->family)
-		return false;
-	switch (address1->family) {
-	case AF_UNSPEC: return true;
-	case AF_INET:   return a1[0] == a2[0];
-	case AF_INET6:  return a1[0] == a2[0] && a1[1] == a2[1] &&
-	                       a1[2] == a2[2] && a1[3] == a2[3];
-	case AF_UNIX: {
-		struct socket *s1, *s2;
-		memcpy(&s1, a1, sizeof(struct socket *));
-		memcpy(&s2, a2, sizeof(struct socket *));
-		return s1 == s2;
-	}
-	default:
-		return false;
-	}
+static inline bool mdb_address_equals(const struct mdb_address* address1,
+                                      const struct mdb_address* address2) {
+    const __be32* a1 = address1->data32, * a2 = address2->data32;
+    if(address1->family != address2->family) {
+        return false;
+    }
+    switch(address1->family) {
+    case AF_UNSPEC: return true;
+    case AF_INET:   return a1[0] == a2[0];
+    case AF_INET6:  return a1[0] == a2[0] && a1[1] == a2[1] &&
+               a1[2] == a2[2] && a1[3] == a2[3];
+    case AF_UNIX: {
+        struct socket* s1, * s2;
+        memcpy(&s1, a1, sizeof(struct socket*));
+        memcpy(&s2, a2, sizeof(struct socket*));
+        return s1 == s2;
+    }
+    default:
+        return false;
+    }
 }
 
-static inline bool mdb_address_any(struct mdb_address *ma)
-{
-	__be32 *a = ma->data32;
-	switch (ma->family) {
-	case AF_UNSPEC: return true;
-	case AF_INET:   return a[0] ? false : true;
-	case AF_INET6:  return (a[0] | a[1] | a[2] | a[3]) ? false : true;
-	case AF_UNIX:
-	default:
-		return false;
-	}
+static inline bool mdb_address_any(struct mdb_address* ma) {
+    __be32* a = ma->data32;
+    switch(ma->family) {
+    case AF_UNSPEC: return true;
+    case AF_INET:   return a[0] ? false : true;
+    case AF_INET6:  return (a[0] | a[1] | a[2] | a[3]) ? false : true;
+    case AF_UNIX:
+    default:
+        return false;
+    }
 }
 
-static inline int mdb_address_to_sockaddr(struct mdb_address *ma,
-                                          struct sockaddr_storage *ss)
-{
-	if (!ss || !ma)
-		return -EINVAL;
+static inline int mdb_address_to_sockaddr(struct mdb_address* ma,
+                                          struct sockaddr_storage* ss) {
+    if(!ss || !ma) {
+        return -EINVAL;
+    }
 
-	ss->ss_family = ma->family;
+    ss->ss_family = ma->family;
 
-	switch (ss->ss_family) {
-	case AF_INET: {
-		struct sockaddr_in *in_addr = (struct sockaddr_in*)ss;
-		in_addr->sin_addr.s_addr = *((unsigned long*) ma->data);
-		break;
-	}
-	case AF_INET6: {
-		struct sockaddr_in6 *in6_addr = (struct sockaddr_in6*)ss;
-		__u32 *a = in6_addr->sin6_addr.s6_addr32;
-		a[0] = ma->data32[0];
-		a[1] = ma->data32[1];
-		a[2] = ma->data32[2];
-		a[3] = ma->data32[3];
-		break;
-	}
-	case AF_UNIX:
-	default:
-		return -EINVAL;
-	}
+    switch(ss->ss_family) {
+    case AF_INET: {
+        struct sockaddr_in* in_addr = (struct sockaddr_in*) ss;
+        in_addr->sin_addr.s_addr = *((unsigned long*) ma->data);
+        break;
+    }
+    case AF_INET6: {
+        struct sockaddr_in6* in6_addr = (struct sockaddr_in6*) ss;
+        __u32* a = in6_addr->sin6_addr.s6_addr32;
+        a[0] = ma->data32[0];
+        a[1] = ma->data32[1];
+        a[2] = ma->data32[2];
+        a[3] = ma->data32[3];
+        break;
+    }
+    case AF_UNIX:
+    default:
+        return -EINVAL;
+    }
 
-	return 0;
+    return 0;
 }
 
-const char *mdb_address_to_string(struct mdb_address *addr);
-const char *family_to_string(sa_family_t family);
+const char* mdb_address_to_string(struct mdb_address* addr);
+const char* family_to_string(sa_family_t family);
 
 void mdb_lock(void);
 void mdb_unlock(void);
 
-struct mdb_iface *mdb_iface_create(const char *name);
-struct mdb_group *mdb_group_create(struct mdb_iface *iface,
-                                   const struct mdb_address *address);
-struct mdb_source *mdb_source_create(struct mdb_group *group,
-                                     const struct mdb_address *address);
-struct mdb_host *mdb_host_create(struct mdb_source *source,
-                                 const struct mdb_address *address);
-struct mdb_source *mdb_group_create_any_source(struct mdb_group *group);
+struct mdb_iface* mdb_iface_create(const char* name);
+struct mdb_group* mdb_group_create(struct mdb_iface* iface,
+                                   const struct mdb_address* address);
+struct mdb_source* mdb_source_create(struct mdb_group* group,
+                                     const struct mdb_address* address);
+struct mdb_host* mdb_host_create(struct mdb_source* source,
+                                 const struct mdb_address* address);
+struct mdb_source* mdb_group_create_any_source(struct mdb_group* group);
 
-struct mdb_iface *mdb_iface_find(const char *name);
-struct mdb_group *mdb_group_find(struct mdb_iface *iface,
-                                 const struct mdb_address *address);
-struct mdb_source *mdb_source_find(struct mdb_group *group,
-                                   const struct mdb_address *address);
-struct mdb_host *mdb_host_find(struct mdb_source *source,
-                               const struct mdb_address *address);
-struct mdb_group *mdb_group_mfind(const struct mdb_address *address);
-struct mdb_source *mdb_source_mfind(struct mdb_group *group,
-                                    const struct mdb_address *address);
+struct mdb_iface* mdb_iface_find(const char* name);
+struct mdb_group* mdb_group_find(struct mdb_iface* iface,
+                                 const struct mdb_address* address);
+struct mdb_source* mdb_source_find(struct mdb_group* group,
+                                   const struct mdb_address* address);
+struct mdb_host* mdb_host_find(struct mdb_source* source,
+                               const struct mdb_address* address);
+struct mdb_group* mdb_group_mfind(const struct mdb_address* address);
+struct mdb_source* mdb_source_mfind(struct mdb_group* group,
+                                    const struct mdb_address* address);
 
 static inline
-struct mdb_source *mdb_group_get_any_source(struct mdb_group *group)
-{
-	struct mdb_source *source;
-	source = list_first_entry(&group->sources, struct mdb_source, head);
-	if (&source->head == &group->sources)
-		return NULL;
-	if (mdb_address_any(&source->address))
-		return source;
-	return NULL;
+struct mdb_source* mdb_group_get_any_source(struct mdb_group* group) {
+    struct mdb_source* source;
+    source = list_first_entry(&group->sources, struct mdb_source, head);
+    if(&source->head == &group->sources) {
+        return NULL;
+    }
+    if(mdb_address_any(&source->address)) {
+        return source;
+    }
+    return NULL;
 }
 
-void mdb_iface_release(struct mdb_iface *iface);
+void mdb_iface_release(struct mdb_iface* iface);
 
-void mdb_commit(struct mdb_group *group, struct sk_buff *skb);
+void mdb_commit(struct mdb_group* group, struct sk_buff* skb);
 
 void mdb_subscribe(enum mdb_priority, mdb_event_cb cb);
 void mdb_unsubscribe(enum mdb_priority, mdb_event_cb cb);
 
-void mdb_register_aux(struct mdb_auxinfo *info);
-void mdb_unregister_aux(struct mdb_auxinfo *info);
+void mdb_register_aux(struct mdb_auxinfo* info);
+void mdb_unregister_aux(struct mdb_auxinfo* info);
 
 size_t mdb_aux_offset(enum mdb_level level, enum mdb_ref ref);
-int mdb_aux2var(struct kvarbuf *buf, struct kvar *var,
-                enum mdb_level level, enum mdb_ref ref, void *data);
-const char *mdb_aux_name(enum mdb_level level, enum mdb_ref ref);
+int mdb_aux2var(struct kvarbuf* buf, struct kvar* var,
+                enum mdb_level level, enum mdb_ref ref, void* data);
+const char* mdb_aux_name(enum mdb_level level, enum mdb_ref ref);
 
 /*
  * Return pointer to (start of) auxiliary data of module @a ref in @a iface
  * record.
  */
 static inline
-void *mdb_iface_auxdata(struct mdb_iface *iface, enum mdb_ref ref)
-{
-	size_t offset = mdb_aux_offset(MDB_LEVEL_IFACE, ref);
-	if (!offset || offset >= sizeof(struct mdb_iface) + iface->auxlen)
-		return NULL;
-	return (void *)iface + offset;
+void* mdb_iface_auxdata(struct mdb_iface* iface, enum mdb_ref ref) {
+    size_t offset = mdb_aux_offset(MDB_LEVEL_IFACE, ref);
+    if(!offset || (offset >= sizeof(struct mdb_iface) + iface->auxlen)) {
+        return NULL;
+    }
+    return (void*) iface + offset;
 }
 
 /*
@@ -496,12 +488,12 @@ void *mdb_iface_auxdata(struct mdb_iface *iface, enum mdb_ref ref)
  * record.
  */
 static inline
-void *mdb_group_auxdata(struct mdb_group *group, enum mdb_ref ref)
-{
-	size_t offset = mdb_aux_offset(MDB_LEVEL_GROUP, ref);
-	if (!offset || offset >= sizeof(struct mdb_group) + group->auxlen)
-		return NULL;
-	return (void *)group + offset;
+void* mdb_group_auxdata(struct mdb_group* group, enum mdb_ref ref) {
+    size_t offset = mdb_aux_offset(MDB_LEVEL_GROUP, ref);
+    if(!offset || (offset >= sizeof(struct mdb_group) + group->auxlen)) {
+        return NULL;
+    }
+    return (void*) group + offset;
 }
 
 /*
@@ -509,12 +501,12 @@ void *mdb_group_auxdata(struct mdb_group *group, enum mdb_ref ref)
  * record.
  */
 static inline
-void *mdb_source_auxdata(struct mdb_source *source, enum mdb_ref ref)
-{
-	size_t offset = mdb_aux_offset(MDB_LEVEL_SOURCE, ref);
-	if (!offset || offset >= sizeof(struct mdb_source) + source->auxlen)
-		return NULL;
-	return (void *)source + offset;
+void* mdb_source_auxdata(struct mdb_source* source, enum mdb_ref ref) {
+    size_t offset = mdb_aux_offset(MDB_LEVEL_SOURCE, ref);
+    if(!offset || (offset >= sizeof(struct mdb_source) + source->auxlen)) {
+        return NULL;
+    }
+    return (void*) source + offset;
 }
 
 /*
@@ -522,12 +514,12 @@ void *mdb_source_auxdata(struct mdb_source *source, enum mdb_ref ref)
  * record.
  */
 static inline
-void *mdb_host_auxdata(struct mdb_host *host, enum mdb_ref ref)
-{
-	size_t offset = mdb_aux_offset(MDB_LEVEL_HOST, ref);
-	if (!offset || offset >= sizeof(struct mdb_host) + host->auxlen)
-		return NULL;
-	return (void *)host + offset;
+void* mdb_host_auxdata(struct mdb_host* host, enum mdb_ref ref) {
+    size_t offset = mdb_aux_offset(MDB_LEVEL_HOST, ref);
+    if(!offset || (offset >= sizeof(struct mdb_host) + host->auxlen)) {
+        return NULL;
+    }
+    return (void*) host + offset;
 }
 
 #endif

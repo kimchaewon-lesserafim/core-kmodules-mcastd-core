@@ -52,7 +52,7 @@
 **
 ****************************************************************************/
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 
 #include <linux/kernel.h>
 #include <linux/module.h>
@@ -361,4 +361,4 @@ void mcastd_whitelist_amx_cleanup(void)
 	mcastd_object_unregister("MCASTD", mcastdwl_amx_set_unauthorized_join_request_behaviour);
 }
 
-#endif /* ACCESS_CONTROL */
+#endif /* CONFIG_MCASTD_CORE_ACCESS_CONTROL */

@@ -52,7 +52,7 @@
 **
 ****************************************************************************/
 
-#ifdef ACCESS_CONTROL
+#ifdef CONFIG_MCASTD_CORE_ACCESS_CONTROL
 
 #include <linux/kernel.h>
 #include <linux/module.h>
@@ -108,10 +108,10 @@ static void mcastdwl_unregister_whlist(enum mcastdsn_proto proto)
 	 *   list_del_rcu(&e->head);
 	 *   call_rcu(&e->rcu, mcastdwl_free_whlist);
 	 * This however could lead to a crash. call_rcu() asks the kernel to call
-	 * the function mcastdwl_free_whlist() in the near future. But mcastd_core.ko
+	 * the function mcastdwl_free_whlist() in the near future. But mcastd-core.ko
 	 * might already be unloaded by the the time the kernel calls
 	 * mcastdwl_free_whlist().
-	 * This function is only called when unloading mcastd_core.ko. Then there is
+	 * This function is only called when unloading mcastd-core.ko. Then there is
 	 * no risk someone else accesses the whitelist. Therefore, clean up the list
 	 * with regular list calls instead of rcu calls to avoid the crash.
 	 */
@@ -498,4 +498,4 @@ void mcastd_whitelist_cleanup(void)
 	mcastdwl_unregister_whlists();
 }
 
-#endif /* ACCESS_CONTROL */
+#endif /* CONFIG_MCASTD_CORE_ACCESS_CONTROL */

@@ -71,7 +71,7 @@
 
 #undef CONFIG_CROSS_COMPILE
 
-#ifdef MCASTD_DEBUG
+#ifdef CONFIG_MCASTD_CORE_DEBUG
 /**
  * Log debug message if mcastd_debug_enable is set and trace zone IDENT is enabled.
  *
@@ -94,7 +94,7 @@
 #define DEBMSG(fmt, ...)
 #endif
 
-#ifdef MCASTD_DEBUG
+#ifdef CONFIG_MCASTD_CORE_DEBUG
 /**
  * Log debug message if mcastd_debug_enable is set.
  *
@@ -113,7 +113,7 @@
 #define ERRMSG(fmt, ...) printk(KERN_ERR "mcastd_" IDENT ": " fmt \
              " @ %s():%d\n", ##__VA_ARGS__ , __FUNCTION__, __LINE__)
 
-#ifdef MCASTD_DEBUG
+#ifdef CONFIG_MCASTD_CORE_DEBUG
 #define MCASTD_ASSERT(condition) do {                       \
 		if (likely(condition))                    \
 			break;                            \
