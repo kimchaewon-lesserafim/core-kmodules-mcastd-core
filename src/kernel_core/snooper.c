@@ -1530,7 +1530,7 @@ void mcastdsn_snoop(int ifindex, __u8 family, __u8 *grp, __u8 type, __u16 nsrcs,
 
 	if (!compat && ((MCASTDSN_RECORD_TO_IN == type) ||
 	                (MCASTDSN_RECORD_TO_EX == type)) ) {
-		printk(KERN_INFO "mcastd_snooper: ifindex=%d family=%u group=%s type=%s "
+		DEBMSG("ifindex=%d family=%u group=%s type=%s"
 		                 "host=%s nsrcs=%d", ifindex, family,
 		                 mdb_address_to_string(&env.gaddr),
 		                 mcastdsn_record_string(type),
