@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.4 - 2024-05-22(21:09:55 +0000)
+
+### Fixes
+
+- Duplicated exported symbols error when recompiling kernel module
+
 ## Release v0.1.3 - 2024-05-06(07:10:53 +0000)
 
 ### Other
