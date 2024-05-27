@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.5 - 2024-05-27(10:37:06 +0000)
+
+### Fixes
+
+- [Random] feed_mcastd/mcastd-core/compile failed to build
+
+### Other
+
+- enable opensourcing
+
 ## Release v0.1.4 - 2024-05-22(21:09:55 +0000)
 
 ### Fixes
