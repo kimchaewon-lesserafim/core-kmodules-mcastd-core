@@ -18,8 +18,8 @@ export COMPONENT = mcastd-core
 export COMPONENT_TOPDIR = $(CURDIR)
 
 compile:
-	$(MAKE) -C $(LINUX_DIR) modules M=$(BUILD_DIR)/src/kernel_core
-	$(MAKE) -C $(LINUX_DIR) modules M=$(BUILD_DIR)/src/kernel_proxy
+	$(MAKE) -C $(LINUX_DIR) modules M=$(PKG_BUILD_DIR)/src/kernel_core
+	$(MAKE) -C $(LINUX_DIR) modules M=$(PKG_BUILD_DIR)/src/kernel_proxy
 
 clean:
 	$(MAKE) -C src/kernel_core clean
