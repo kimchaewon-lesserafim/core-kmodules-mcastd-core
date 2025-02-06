@@ -369,8 +369,8 @@ static inline void iface_changed(struct mdb_iface *irec)
 	struct mdb_group *grec;
 	struct group_filter *gf;
 
-	DEBMSG("client_enable=%d addr_set=%d is_up=%d",
-			iaux->client_enable, iaux->addr_set, iaux->is_up);
+	DEBMSG("%s family=%d: client_enable=%d addr_set=%d is_up=%d", irec->name,
+			irec->family, iaux->client_enable, iaux->addr_set, iaux->is_up);
 
 	if (iaux->client_enable && iaux->addr_set && iaux->is_up) {
 		if(sock_create(irec->address.family, SOCK_DGRAM, 0, &iaux->sock) < 0) {
@@ -382,6 +382,8 @@ static inline void iface_changed(struct mdb_iface *irec)
 		//set_bit(SOCK_KMCD_PROXYC, &iaux->sock->flags);
 
 		list_for_each_entry(grec, &mdb_groups, mhead) {
+			if (grec->address.family != irec->family)
+				continue;
 			gf = build_group_filter(irec, grec);
 			if (!gf)
 				continue;
