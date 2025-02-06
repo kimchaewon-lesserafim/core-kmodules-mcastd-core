@@ -377,8 +377,10 @@ static inline void iface_changed(struct mdb_iface *irec)
 			ERRMSG("socket creation failed");
 			return;
 		}
-		/* TODO Is next line needed ? It sets a socket flag. But it's nowhere
-		 * documented. */
+		/**
+		 * SOCK_KMCD_PROXYC is only used in kmcd_localmc. But that component is
+		 * not used anymore at the moment.
+		 */
 		//set_bit(SOCK_KMCD_PROXYC, &iaux->sock->flags);
 
 		list_for_each_entry(grec, &mdb_groups, mhead) {
