@@ -93,6 +93,8 @@ static struct socket *mcastdsn_igmp_sock = NULL;
 static const uint32_t mcmask = htonl(0xf0000000);
 static const uint32_t mcbits = htonl(0xe0000000);
 static const uint32_t ssdp = htonl(0xeffffffa);
+/* Service Location Protocol, Version 2 */
+static const uint32_t slp = htonl(0xeffffffd);
 static const uint32_t mclocalmask = htonl(0xffffff00);
 
 
@@ -110,6 +112,7 @@ static int mcastdsn_igmp_is_mc_address(__be32 addr)
  * returns 0. Then it checks if 'addr' is of interest to the snooper. Addresses
  * which are not, are:
  * - the address used for SSDP (239.255.255.250)
+ * - the address used for SLP (239.255.255.253)
  * - addresses in the range 224.0.0.0 to 224.0.0.255: they are not routed
  * If 'addr' is one of those, the function returns 0.
  */
@@ -118,6 +121,8 @@ static int mcastdsn_igmp_is_addr_for_snooper(__be32 addr)
 	if (!mcastdsn_igmp_is_mc_address(addr))
 		return 0;
 	if (unlikely(addr == ssdp))
+		return 0;
+	if (unlikely(addr == slp))
 		return 0;
 	if ((addr & mclocalmask) == mcbits)
 		return 0;
