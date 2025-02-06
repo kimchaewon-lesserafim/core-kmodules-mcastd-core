@@ -101,10 +101,24 @@ static struct mdb_auxinfo mcastdpc_ifaceinfo = {
 };
 
 /**
- * iface_set_group_filter() - Subscribe/unsubscribe to/from MC stream.
+ * iface_set_group_filter() - Join/leave MC group on specific interface
  *
- * Send one or more (default two) IGMP/MLD reports to all IGMP/MLD routers to
- * subscribe or unsubscribe.
+ * The function uses the socket option MCAST_JOIN_GROUP or MCAST_LEAVE_GROUP to
+ * either join or leave a group on the interface @a iface. When joining, it
+ * afterwards uses the socket option MCAST_MSFILTER to set the source filter.
+ *
+ * See following RFC for more info:
+ * RFC 3678 - Socket Interface Extensions for Multicast Source Filters
+ *
+ * The RFC describes the ioctl SIOCSMSFILTER to set the source filter in section
+ * 8.2. Linux instead uses the socket option MCAST_MSFILTER.
+ *
+ * The result of this function can be seen in the output of:
+ *
+ * ip maddr show
+ *
+ * The function causes the Linux kernel to send one or more (default two)
+ * IGMP/MLD reports on the interface @a iface to forward the membership info.
  *
  * When subscribing to a MC stream, it also ensures the HGW sends an IGMP/MLD
  * report in response to an IGMP/MLD query checking if the HGW is still
@@ -115,8 +129,8 @@ static struct mdb_auxinfo mcastdpc_ifaceinfo = {
  * MLD_QRV_DEFAULT in the Linux kernel. They can be tuned via:
  * - /proc/sys/net/ipv4/igmp_qrv for IGMP, and
  * - /proc/sys/net/ipv6/mld_qrv for MLD.
- *
- * Does it also configure the box to pass/block MC streams ?
+ * The number of IGMP/MLD reports is also influenced by the QRV value in the
+ * queries this system receives (see RFC 3376 (IGMPv3) section 4.1.6).
  */
 static inline void iface_set_group_filter(struct group_filter *g_filter,
 		struct mdb_iface *iface, struct mdb_group *grec) {
