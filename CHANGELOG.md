@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.7 - 2025-02-10(10:13:49 +0000)
+
+### Fixes
+
+- mcastd-core: port fixes made in kmcd_core
+
 ## Release v0.1.6 - 2025-02-10(09:13:47 +0000)
 
 ### Other
