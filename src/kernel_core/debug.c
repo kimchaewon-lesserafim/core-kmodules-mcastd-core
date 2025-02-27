@@ -141,7 +141,7 @@ static struct mcastd_debug_zone *mcastd_debug_zone_get(const char *ident,
 	v1->hdr.type = KVARTYPE_STRING;
 	v1->hdr.len = sizeof("MCASTD.Debug.Zone.") + strlen(ident);
 	v1->hdr.cnt = v1->hdr.len - 1;
-	strcpy(v1->val.s, "MCASTD.Debug.Zone.");
+	strncpy(v1->val.s, "MCASTD.Debug.Zone.", v1->hdr.len);
 	strcat(v1->val.s, ident);
 	kvar_list_done(&buf, v0, KAMX_OBJECT_PROPERTY_PATH);
 	/* 2) parameters */
