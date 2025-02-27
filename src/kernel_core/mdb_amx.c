@@ -533,7 +533,7 @@ static void mdb_amx_handle_event(struct mdb_event *e)
 	v1->hdr.type = KVARTYPE_STRING;
 	v1->hdr.cnt = strlen("MCASTD.Intf.") + strlen(e->group->iface->name);
 	v1->hdr.len = v1->hdr.cnt + 1;
-	strcpy(v1->val.s, "MCASTD.Intf.");
+	strncpy(v1->val.s, "MCASTD.Intf.", v1->hdr.len);
 	strcat(v1->val.s, e->group->iface->name);
 	kvar_list_done(&buf, v0, KAMX_NOTIFY_PROPERTY_PATH);
 	/* type */

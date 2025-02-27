@@ -335,7 +335,7 @@ int kvar_string_set(struct kvarbuf *buf, struct kvar *var, const char *s)
 	var->hdr.type = KVARTYPE_STRING;
 	var->hdr.len = len;
 	var->hdr.cnt = len - 1;
-	strcpy(var->val.s, s?s:"");
+	strncpy(var->val.s, s?s:"", var->hdr.len);
 	return 0;
 }
 

@@ -413,7 +413,7 @@ static void mcastdsn_amx_make_query(struct mdb_iface *iface)
 	v1->hdr.type = KVARTYPE_STRING;
 	v1->hdr.cnt = strlen("MCASTD.Intf.") + strlen(iface->name);
 	v1->hdr.len = v1->hdr.cnt + 1;
-	strcpy(v1->val.s, "MCASTD.Intf.");
+	strncpy(v1->val.s, "MCASTD.Intf.", v1->hdr.len);
 	strcat(v1->val.s, iface->name);
 	kvar_list_done(buf, v0, KAMX_NOTIFY_PROPERTY_PATH);
 	kvar_list_edit(buf, v0, KAMX_NOTIFY_PROPERTY_TYPE, &v1);
