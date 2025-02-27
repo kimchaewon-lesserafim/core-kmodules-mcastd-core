@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.8 - 2025-02-27(14:50:01 +0000)
+
+### Other
+
+- [mcastd-core] Not compiling with 6.6 kernel
+
 ## Release v0.1.7 - 2025-02-10(10:13:49 +0000)
 
 ### Fixes
