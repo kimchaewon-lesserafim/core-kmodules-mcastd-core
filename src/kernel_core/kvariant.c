@@ -409,25 +409,26 @@ int kvar_map_init(struct kvarbuf *buf, struct kvar *var, __u16 cnt)
 int kvar_map_edit(struct kvarbuf *buf, struct kvar *var, __u16 index,
                   const char *key, struct kvar **val)
 {
-	__u16 ent, pos, keylen, len;
+	__u16 ent, pos, keylen, keylen_align, len;
 	if (val)
 		*val = NULL;
 	if (unlikely(!var))
 		return -EINVAL;
 	ent = NLMSG_ALIGN(var->hdr.len);
 	pos = (unsigned char *)&var->val - buf->data.raw;
-	keylen = NLMSG_ALIGN(strlen(key) + 1);
-	len = keylen + sizeof(struct kvarhdr);
+	keylen = strlen(key) + 1;
+	keylen_align = NLMSG_ALIGN(keylen);
+	len = keylen_align + sizeof(struct kvarhdr);
 	if (unlikely(pos + ent + len > buf->size))
 		return -ENOBUFS;
 	var->val.m[index].key = ent;
-	strcpy((char *)&var->val + ent, key);
-	var->val.m[index].val = ent + keylen;
-	memset((void *)&var->val + ent + keylen, 0, sizeof(struct kvarhdr));
+	memcpy((char *)&var->val + ent, key, keylen);
+	var->val.m[index].val = ent + keylen_align;
+	memset((void *)&var->val + ent + keylen_align, 0, sizeof(struct kvarhdr));
 	var->hdr.len = NLMSG_ALIGN(var->hdr.len);
-	var->hdr.len += keylen + NLMSG_ALIGN(sizeof(struct kvarhdr));
+	var->hdr.len += keylen_align + NLMSG_ALIGN(sizeof(struct kvarhdr));
 	if (val)
-		*val = (struct kvar *)((void *)&var->val + ent + keylen);
+		*val = (struct kvar *)((void *)&var->val + ent + keylen_align);
 	return 0;
 }
 
