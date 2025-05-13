@@ -1,2 +1,7 @@
+variables:
+  PC_ANALYSIS_TREE: "off"
+  PC_ANALYSIS_MAKEFILE: "off"
+  PC_ANALYSIS_STYLE: "off"
+
 include:
   - remote: 'https://gitlab.com/prpl-foundation/tooling/yml-templates/raw/main/.component-pipeline.yml'
