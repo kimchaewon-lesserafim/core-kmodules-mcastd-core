@@ -1,0 +1,87 @@
+name: mcastd-core
+short_description: "Kernel module for multicast support"
+long_description: ""
+
+type: module
+category: other
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/core/kmodules/mcastd-core"
+
+licenses:
+- name: "BSD-2-Clause-Patent"
+  holder: "SoftAtHome"
+
+configs:
+  CONFIG_MCASTD_CORE:
+    super: True
+    type: bool
+    description: "Build mcastd core kernel module"
+    default: y
+
+  CONFIG_MCASTD_CORE_DEBUG:
+    type: bool
+    description: "Build mcastd with debug loggings"
+    default: n
+    depends_on:
+    - CONFIG_MCASTD_CORE
+
+  CONFIG_MCASTD_CORE_NICE:
+    type: int
+    description: "Nice value of mcastd's main kthread"
+    default: -18
+    depends_on:
+    - CONFIG_MCASTD_CORE
+  
+  CONFIG_MCASTD_CORE_ACCESS_CONTROL:
+    type: bool
+    description: "Multicast access control (whitelist, max number of groups, ...)"
+    help: |
+      If set, mcastd controls whether IGMP reports are admitted/dropped
+      depending on a whitelist, and settings specifying the maximum number
+      of multicast groups, the maximum overall multicast bandwidth, the
+      imputed bandwidth per group, and the maximum rate of upstream IGMP
+      traffic.
+
+      There is no support for access control of IPv6 multicast traffic.
+
+      This setting should be enabled for HGWs with a PON WAN interface.
+    default: n
+    depends_on:
+    - CONFIG_MCASTD_CORE
+
+makefiles:
+  compile:
+  - directory: "src/kernel_core"
+    kmod_name: "mcastd-core"
+  - directory: "src/kernel_proxy"
+    kmod_name: "mcastd-proxy"
+  clean:
+  - directory: "src/kernel_core"
+    kmod_name: "mcastd-core"
+  - directory: "src/kernel_proxy"
+    kmod_name: "mcastd-proxy"
+  release:
+  - directory: "src/kernel_core"
+    kmod_name: "mcastd-core"
+  - directory: "src/kernel_proxy"
+    kmod_name: "mcastd-proxy"
+
+artifacts:
+  - source: "include/mcastd/common/*.h"
+    destination: "$(INCLUDEDIR)/mcastd/common/"
+    permissions: "0644"
+  - source: "include/mcastd/kernel/*.h"
+    destination: "$(INCLUDEDIR)/mcastd/kernel/"
+    permissions: "0644"
+  - source: "include/mcastd/kernel.h"
+    destination: "$(INCLUDEDIR)/mcastd/kernel.h"
+    permissions: "0644"
+
+dependencies:
+  compile:
+  - name: "iptables"
+    min: "*"
+  runtime:
+  - name: "libxtables"
+  - name: "iptables"
